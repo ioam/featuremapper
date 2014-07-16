@@ -14,7 +14,7 @@ import numpy as np
 from colorsys import hsv_to_rgb
 
 import param
-from imagen import SmartSweeper
+from imagen import Sweeper
 
 class contrast2centersurroundscale(param.ParameterizedFunction):
     """
@@ -108,17 +108,16 @@ class contrast2scale(param.ParameterizedFunction):
 
 class direction2translation(param.ParameterizedFunction):
     """
-    Coordinates the presentation of moving patterns. Currently
-    supports an old and new motion model.
+    Coordinates the presentation of moving patterns.
     """
 
     def __call__(self, inputs, features):
         if 'direction' in features:
             for name in inputs:
-                inputs[name] = SmartSweeper(generator=inputs[name],
-                                            orientation=features['direction']-np.pi/2,
-                                            speed=features['speed'],
-                                            reset_period=features['duration'])
+                inputs[name] = Sweeper(generator=inputs[name],
+                                       orientation=features['direction']-np.pi/2,
+                                       speed=features['speed'],
+                                       reset_period=features['duration'])
 
 
 class phasedisparity2leftrightphase(param.ParameterizedFunction):
