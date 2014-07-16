@@ -14,7 +14,7 @@ import numpy as np
 from colorsys import hsv_to_rgb
 
 import param
-from imagen import Translator, Sweeper
+from imagen import Sweeper
 
 class contrast2centersurroundscale(param.ParameterizedFunction):
     """
@@ -108,43 +108,16 @@ class contrast2scale(param.ParameterizedFunction):
 
 class direction2translation(param.ParameterizedFunction):
     """
-    Coordinates the presentation of moving patterns. Currently
-    supports an old and new motion model.
+    Coordinates the presentation of moving patterns.
     """
 
     def __call__(self, inputs, features):
         if 'direction' in features:
-            import __main__ as main
-
-            if '_new_motion_model' in main.__dict__ and main.__dict__[
-                '_new_motion_model']:
-            #### new motion model ####
-
-                for name in inputs:
-                    inputs[name] = Translator(generator=inputs[name],
-                                              direction=features['direction'],
-                                              speed=features['speed'],
-                                              reset_period=features['duration'])
-            else:
-            #### old motion model ####
-                orientation = features['direction'] + np.pi/2
-
-                for name in inputs.keys():
-                    speed = features['speed']
-                    try:
-                        step = int(name[-1])
-                    except:
-                        if not hasattr(self, 'direction_warned'):
-                            self.warning('Assuming step is zero; no input lag'
-                                         ' number specified at the end of the'
-                                         ' input sheet name.')
-                            self.direction_warned = True
-                        step = 0
-                    speed = features['speed']
-                    inputs[name] = Sweeper(generator=inputs[name], step=step,
-                                           speed=speed)
-                    setattr(inputs[name], 'orientation', orientation)
-
+            for name in inputs:
+                inputs[name] = Sweeper(generator=inputs[name],
+                                       orientation=features['direction']-np.pi/2,
+                                       speed=features['speed'],
+                                       reset_period=features['duration'])
 
 
 class phasedisparity2leftrightphase(param.ParameterizedFunction):
